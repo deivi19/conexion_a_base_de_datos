@@ -1,10 +1,13 @@
 import pymysql as mysqul
+import os
+from dotenv import load_dotevn
 
+load_dotevn
 # Crear variables para la conexion
-user = "root"
-password = "root"
-baseDatos = "tienda_adso"
-host = "localhost"
+user =os.getenv('user')
+password = os.getenv('password')
+baseDatos = os.getenv('dataDatos')
+host = os.getenv('host')
 
 miConexion = mysqul.connect(
     host=host, user=user, database=baseDatos, password=password
@@ -26,37 +29,34 @@ def agregar():
     except mysqul.Error as e:
         miConexion.rollback()
         print(str(e))
-#agregar()
+
+# agregar()
+
+
 def listar():
     try:
-        # Corregido: 'selec' por 'select'
         consulta = "select * from productos"
         cursor.execute(consulta)
         productos = cursor.fetchall()
         for p in productos:
             print(p)
-            print(p[0], p[1], p[2], p[3])
+            print(p[0], p[1], p[2], p[3], p[4])
     except mysqul.Error as e:
         print(str(e))
 
 
 def consultarPorCodigo(codigo):
-    """_summary_
-    Función que permite consultar un producto
-    por su código
-    Args:
-        codigo (_type_): codigo del producto, de tipo entero
-    """
+    """Función que permite consultar un producto por su código"""
     try:
-        # En el ejemplo vamos a consultar el producto con código 15
-        codigo = (15,)
+        # Usamos el parámetro recibido en lugar de hardcodearlo
+        dato_codigo = (codigo,)
         consulta = "select * from productos where proCodigo=%s"
-        cursor.execute(consulta, codigo)
+        cursor.execute(consulta, dato_codigo)
         producto = cursor.fetchone()
         if producto:
             print("Producto encontrado: ", producto)
             print(
-                "Producto encontrado:",
+                "Detalle:",
                 producto[0],
                 producto[1],
                 producto[2],
@@ -76,7 +76,7 @@ def actualizar():
         consulta = (
             "update productos set proNombre=%s, proPrecio=%s where proCodigo=%s"
         )
-        resultado = cursor.execute(consulta, datoActualizar)
+        cursor.execute(consulta, datoActualizar)
         miConexion.commit()
         if cursor.rowcount == 1:
             print("Producto actualizado correctamente")
@@ -92,7 +92,7 @@ def eliminar():
         # producto a eliminar identificado con código 15
         p = (15,)
         consulta = "delete from productos where proCodigo=%s"
-        resultado = cursor.execute(consulta, p)
+        cursor.execute(consulta, p)
         miConexion.commit()
         if cursor.rowcount == 1:
             print("Producto eliminado correctamente")
@@ -102,15 +102,16 @@ def eliminar():
         miConexion.rollback()
         print(str(e))
 
-eliminar()
+# eliminar()
+
 
 def agregarVarios():
     try:
         # se agregan varios productos de una lista en una sola operación
         productos = [
-            (18, "Zapatillas", 250000, "Calzado"),
-            (19, "Pantalones", 300000, "Ropa"),
-            (20, "Pantalón de cuero", 4500000, "Ropa"),
+            (16, "Zapatillas", 2500, "Calzado"),
+            (17, "Pantalones", 3000, "Ropa"),
+            (18, "Pantalón de cuero", 45000, "Ropa"),
         ]
         consulta = "insert into productos values(null,%s,%s,%s,%s)"
         cursor.executemany(consulta, productos)
@@ -121,11 +122,24 @@ def agregarVarios():
         miConexion.rollback()
         print(str(e))
 
+# agregarVarios()
 
-# Llamado a las funciones para probar cada funcionalidad en la BD
-agregar()
-# listar()
-# consultarPorCodigo()
-# actualizar()
-# eliminar()
-agregarVarios()
+
+def consultarProductosPorCategoria():
+    try:
+        cat = input("Ingrese la categoria a encontrar: ")
+        categoria=(cat,)
+        consulta = "select * from productos where proCategoria = %s"
+        cursor.execute(consulta, cat)
+        productos = cursor.fetchall()
+
+        if productos:
+            print(f"Productos de la categoría '{categoria}'")
+            for p in productos:
+                print(p)
+        else:
+            print(f"No se encontraron productos en la categoría: {categoria}")
+    except mysqul.Error as e:
+        print(str(e))
+
+consultarProductosPorCategoria()
